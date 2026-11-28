@@ -1,75 +1,92 @@
-<div align="center">
-  <h1><img src="https://project-management-gs.vercel.app/favicon.ico" width="20" height="20" alt="project-management Favicon">
-   project-management</h1>
-  <p>
-    An open-source project management platform built with ReactJS and Tailwind CSS.
-  </p>
-  <p>
-    <a href="https://github.com/GreatStackDev/project-management/blob/main/LICENSE.md"><img src="https://img.shields.io/github/license/GreatStackDev/project-management?style=for-the-badge" alt="License"></a>
-    <a href="https://github.com/GreatStackDev/project-management/pulls"><img src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge" alt="PRs Welcome"></a>
-    <a href="https://github.com/GreatStackDev/project-management/issues"><img src="https://img.shields.io/github/issues/GreatStackDev/project-management?style=for-the-badge" alt="GitHub issues"></a>
-  </p>
-</div>
+# CampusFlow
+
+**Plan Faster. Build Together. Ship on Time.**
+
+CampusFlow is a student-first Hackathon and Capstone Project Management Platform built on the **MERN + TypeScript** stack, designed with a **Charcoal Grey (`#2A2A2A`)**, **Moonlit Silver (`#C0C0C0`)**, and **Signal Red (`#E63946`)** visual system.
 
 ---
 
-## 📖 Table of Contents
+## Core Capabilities
 
-- [✨ Features](#-features)
-- [🛠️ Tech Stack](#-tech-stack)
-- [🚀 Getting Started](#-getting-started)
-- [🤝 Contributing](#-contributing)
-- [📜 License](#-license)
+- **Authentication & RBAC**: Email/password, Google OAuth, JWT access tokens + rotating HttpOnly refresh cookies, email verification, password reset, and role-based permissions (`student`, `team_leader`, `mentor`, `admin`).
+- **Project Management**: Dual-mode projects (`Hackathon` & `Capstone`), team memberships, Kanban/List/Timeline task boards, subtasks, dependencies, attachments, and milestones.
+- **Hackathon Mode**: Server-synced 24h/36h/48h countdown timer, 9 default sprint milestones, emergency blocker alerts, and demo readiness percentage.
+- **Capstone Defense Mode**: 10-phase academic workflow, Mentor review & phase approval portal, and submission readiness checklist.
+- **GitHub Integration**: Official OAuth, REST API sync, HMAC-SHA256 verified idempotent webhooks, task-key linking (`CF-123`), and verifiable member contribution proof.
+- **Team Risk Radar**: Explainable rule-based risk engine analyzing overdue tasks, workload imbalance, blocked dependencies, neglected milestones, deadline risk, and GitHub activity gaps.
+- **Team Formation**: Teammate discovery and transparent skill-gap matching recommendations.
+- **Analytics, PDF Reports & Real-Time**: Recharts dashboards, downloadable PDF reports (`pdfkit`), and Socket.IO live project rooms & notifications.
 
 ---
 
-## 📝 Features <a name="-features"></a>
+## Documentation
 
-- **Multiple Workspaces:** Allow multiple workspaces to be created, each with its own set of projects, tasks, and members.
-- **Project Management:** Manage projects, tasks, and team members.
-- **Analytics:** View project analytics, including progress, completion rate, and team size.
-- **Task Management:** Assign tasks to team members, set due dates, and track task status.
-- **User Management:** Invite team members, manage user roles, and view user activity.
+- [System Architecture & Roadmap](./docs/ARCHITECTURE.md)
+- [MongoDB Database Schema (27 Models)](./docs/DATABASE.md)
+- [REST API Specification](./docs/API.md)
+- **Swagger UI**: Available at `http://localhost:5000/api-docs` when running the server.
 
-## 🛠️ Tech Stack <a name="-tech-stack"></a>
+---
 
-- **Framework:** ReactJS
-- **Styling:** Tailwind CSS
-- **UI Components:** Lucide React for icons
-- **State Management:** Redux Toolkit
+## Local Development Setup
 
-## 🚀 Getting Started <a name="-getting-started"></a>
+### Prerequisites
+- Node.js 20+
+- MongoDB 7+ (or Docker)
 
-First, install the dependencies. We recommend using `npm` for this project.
+### 1. Environment Variables
+Copy the example files and fill in your credentials:
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
 
+### 2. Install Dependencies
 ```bash
 npm install
+npm install --prefix server
+npm install --prefix client
 ```
 
-Then, run the development server:
+### 3. Seed Development Data (Optional)
+```bash
+npm run seed
+```
+Demo login: `aditya@campusflow.dev` / `CampusFlow123!`
 
+### 4. Run Development Servers
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+```
+- Frontend: `http://localhost:5173`
+- Backend API: `http://localhost:5000/api/v1`
+- Swagger Docs: `http://localhost:5000/api-docs`
+
+---
+
+## Docker Setup
+
+```bash
+docker compose up --build
 ```
 
-Open [http://localhost:5173](http://localhost:5173) with your browser to see the result.
+---
 
-You can start editing the page by modifying `src/App.jsx`. The page auto-updates as you edit the file.
+## Testing & Verification
+
+```bash
+# Run backend Vitest + Supertest integration tests (uses mongodb-memory-server)
+npm test
+
+# Typecheck & build both server and client
+npm run build
+```
 
 ---
 
-## 🤝 Contributing <a name="-contributing"></a>
+## Production Deployment Notes
 
-We welcome contributions! Please see our [CONTRIBUTING.md](./CONTRIBUTING.md) for more details on how to get started.
-
----
-
-## 📜 License <a name="-license"></a>
-
-This project is licensed under the MIT License. See the [LICENSE.md](./LICENSE.md) file for details.
+1. Set `NODE_ENV=production`, strong `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` (32+ chars), and a managed MongoDB URI (`MONGODB_URI`).
+2. Configure `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL`, and `GITHUB_WEBHOOK_SECRET` in your hosting environment.
+3. Configure `CLOUDINARY_*` for file uploads and `SMTP_*` for transactional emails.
+4. Build the backend (`npm run build --prefix server`) and serve `npm start --prefix server`, and deploy `client/dist` via Vercel, Netlify, or Nginx.
