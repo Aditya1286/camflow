@@ -358,3 +358,42 @@ export async function deleteTask(taskId: string, userId: string, userRole: strin
   emitToProject(task.projectId.toString(), 'task:deleted', { taskId });
   return { deleted: true };
 }
+
+// ─── Mentor Task Board ────────────────────────────────────────────────────────
+// Returns all tasks from every project the mentor is a member of,
+// grouped by status so the frontend can render a Kanban board.
+
+export async function listMentorTasks(mentorId: string) {
+  // Find all project memberships for this user (mentor can be in projects as 'mentor' role)
+  const memberships = await ProjectMemberModel.find({ userId: mentorId }).lean();
+  const projectIds = memberships.map((m) => m.projectId);
+
+  if (projectIds.length === 0) return [];
+
+  const tasks = await TaskModel.find({ projectId: { $in: projectIds } })
+    .sort({ status: 1, priority: -1, dueDate: 1 })
+    .populate('projectId', 'name key type')
+    .populate('assignees', 'name email avatarUrl role')
+    .populate('reporterId', 'name email avatarUrl')
+    .lean();
+
+  // Attach latest comments count
+  const taskIds = tasks.map((t) => t._id);
+  const commentCounts = await TaskCommentModel.aggregate([
+    { $match: { taskId: { $in: taskIds } } },
+    { $group: { _id: '$taskId', count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(commentCounts.map((c: { _id: unknown; count: number }) => [String(c._id), c.count]));
+
+  return tasks.map((t) => ({
+    ...t,
+    commentCount: countMap.get(String(t._id)) ?? 0,
+  }));
+}
+
+export async function listMentorTaskComments(taskId: string) {
+  return TaskCommentModel.find({ taskId })
+    .sort({ createdAt: 1 })
+    .populate('authorId', 'name email avatarUrl role')
+    .lean();
+}

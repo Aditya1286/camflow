@@ -31,6 +31,15 @@ export function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (password.length < 8) {
+      toast.error('Password must be at least 8 characters');
+      return;
+    }
+    const specialCharRegex = /[!@#$%^&*()_+\-=[\]{};':"\\|,.<>/?]/;
+    if (!specialCharRegex.test(password)) {
+      toast.error('Password must contain at least one special character (!@#$%^&* etc.)');
+      return;
+    }
     setLoading(true);
     try {
       const res = await api.post('/auth/register', {
@@ -109,9 +118,9 @@ export function RegisterPage() {
             onChange={(e) => setCollege(e.target.value)}
           />
           <Input
-            label="Password (min 8 chars)"
+            label="Password (min 8 chars, 1 special character)"
             type="password"
-            placeholder="••••••••"
+            placeholder="Min 8 chars + special symbol"
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}

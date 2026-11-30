@@ -3,7 +3,6 @@ import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router-dom'
 import {
   Activity,
   Bell,
-  Bot,
   CheckSquare,
   ChevronLeft,
   ChevronRight,
@@ -14,23 +13,20 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Moon,
   Settings,
-  Sun,
   UserCircle2,
   Users,
 } from 'lucide-react';
 import { useAuthStore } from '../../stores/authStore';
-import { useThemeStore } from '../../stores/themeStore';
 import { useSocket } from '../../hooks/useSocket';
 import { api } from '../../services/api';
 import { Sheet } from '../ui/sheet';
 import { Button } from '../ui/button';
-import { CampusFlowAICopilot } from '../ai/CampusFlowAICopilot';
 
 type NavGroup = {
   items: { to: string; label: string; icon: React.ComponentType<{ className?: string }> }[];
   separator?: boolean;
+  roles?: string[]; // if set, only show for these roles
 };
 
 const NAV_GROUPS: NavGroup[] = [
@@ -56,18 +52,22 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { to: '/notifications', label: 'Notifications', icon: Bell },
       { to: '/profile', label: 'My Profile', icon: UserCircle2 },
+    ],
+  },
+  {
+    // Settings only visible to mentor and admin
+    items: [
       { to: '/settings', label: 'Settings', icon: Settings },
     ],
+    roles: ['mentor', 'admin'],
   },
 ];
 
 export function AppShell() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [copilotOpen, setCopilotOpen] = useState(false);
   const { projectId } = useParams();
   const { user, clearSession } = useAuthStore();
-  const { mode, toggleTheme } = useThemeStore();
   const navigate = useNavigate();
 
   useSocket(projectId);
@@ -83,7 +83,9 @@ export function AppShell() {
 
   const renderNavGroups = (isCollapsed: boolean, onNavigate?: () => void) => (
     <nav className="flex-1 overflow-y-auto py-3 px-2">
-      {NAV_GROUPS.map((group, gi) => (
+      {NAV_GROUPS.filter((group) =>
+        !group.roles || group.roles.includes(user?.role ?? '')
+      ).map((group, gi) => (
         <div key={gi}>
           <div className="space-y-0.5">
             {group.items.map((item) => {
@@ -148,17 +150,9 @@ export function AppShell() {
           </Link>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="secondary" onClick={() => setCopilotOpen(true)}>
-            <Bot className="h-3.5 w-3.5 text-[#E63946]" />
-            <span className="hidden sm:inline">AI Copilot</span>
-          </Button>
-          <button
-            onClick={toggleTheme}
-            className="rounded-lg p-1.5 text-[#A0A0A0] hover:bg-[#2A2A2A] hover:text-white cursor-pointer"
-            aria-label="Toggle theme"
-          >
-            {mode === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-[#E63946]/20 border border-[#E63946]/30 text-xs font-bold text-white">
+            {user?.name?.charAt(0)?.toUpperCase() || 'U'}
+          </div>
         </div>
       </header>
 
@@ -221,38 +215,7 @@ export function AppShell() {
         {renderNavGroups(collapsed)}
 
         {/* Bottom Controls */}
-        <div className="border-t border-[#2A2A2A] p-3 space-y-1.5 shrink-0">
-          {/* AI Copilot button */}
-          <button
-            onClick={() => setCopilotOpen(true)}
-            className="flex w-full items-center gap-2.5 rounded-lg bg-[#E63946]/10 border border-[#E63946]/30 px-3 py-2 text-xs font-semibold text-white hover:bg-[#E63946]/20 cursor-pointer transition-colors"
-          >
-            <Bot className="h-4 w-4 shrink-0 text-[#E63946]" />
-            {!collapsed && (
-              <>
-                <span className="flex-1 text-left">AI Copilot</span>
-                <span className="rounded bg-[#2A2A2A] border border-[#363636] px-1.5 py-0.5 text-[10px] font-mono text-[#8E8E8E]">
-                  ⌘K
-                </span>
-              </>
-            )}
-          </button>
-
-          {/* Theme toggle */}
-          <button
-            onClick={toggleTheme}
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-[#8E8E8E] hover:bg-[#2A2A2A] hover:text-white cursor-pointer transition-colors"
-          >
-            {mode === 'dark' ? (
-              <Sun className="h-4 w-4 shrink-0" />
-            ) : (
-              <Moon className="h-4 w-4 shrink-0" />
-            )}
-            {!collapsed && (
-              <span>{mode === 'dark' ? 'Silver Light' : 'Charcoal Dark'}</span>
-            )}
-          </button>
-
+        <div className="border-t border-[#2A2A2A] p-3 shrink-0">
           {/* User card */}
           <div className="flex items-center justify-between rounded-lg bg-[#242424] border border-[#2E2E2E] px-2.5 py-2">
             <div className="flex items-center gap-2 overflow-hidden min-w-0">
@@ -287,13 +250,6 @@ export function AppShell() {
           <Outlet />
         </div>
       </main>
-
-      {/* ─── AI Copilot Drawer ─── */}
-      <CampusFlowAICopilot
-        open={copilotOpen}
-        onClose={() => setCopilotOpen(false)}
-        projectId={projectId}
-      />
     </div>
   );
 }

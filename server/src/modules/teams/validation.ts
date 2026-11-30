@@ -8,6 +8,10 @@ export const createTeamSchema = z.object({
   requiredRoles: z.array(z.string().max(50)).optional().default([]),
   maxSize: z.number().int().min(2).max(12).optional().default(5),
   visibility: z.enum(['public', 'private']).optional().default('public'),
+  // When mentor creates a group, they can designate a team leader
+  designatedLeaderId: z.string().optional(),
+  // When team lead creates group and wants to invite a mentor by email
+  mentorEmail: z.string().email().optional(),
 });
 
 export const updateTeamSchema = createTeamSchema.partial();

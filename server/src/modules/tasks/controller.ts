@@ -67,6 +67,32 @@ export async function myTasks(
   }
 }
 
+export async function mentorTasks(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const tasks = await tasksService.listMentorTasks(req.user!.id);
+    sendSuccess(res, tasks);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function mentorTaskComments(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const comments = await tasksService.listMentorTaskComments(String(req.params.taskId));
+    sendSuccess(res, comments);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function getById(
   req: AuthenticatedRequest,
   res: Response,

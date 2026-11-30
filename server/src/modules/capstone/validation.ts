@@ -21,7 +21,7 @@ export const mentorFeedbackSchema = z.object({
 });
 
 export const approvePhaseSchema = z.object({
-  status: z.enum(['approved', 'changes_requested']),
+  status: z.enum(['approved', 'changes_requested', 'in_progress', 'pending_review', 'not_started']),
   feedback: z.string().max(2000).optional(),
 });
 
@@ -36,3 +36,11 @@ export const updateSubmissionChecklistSchema = z.object({
     }),
   ),
 });
+
+export const phaseSubmissionSchema = z.object({
+  content: z.string().max(3000).optional().default(''),
+  fileUrl: z.string().url().optional(),
+  fileName: z.string().max(255).optional(),
+  fileType: z.string().max(100).optional(),
+});
+

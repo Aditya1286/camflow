@@ -5,6 +5,7 @@ import * as controller from './controller.js';
 import {
   approvePhaseSchema,
   mentorFeedbackSchema,
+  phaseSubmissionSchema,
   updateSubmissionChecklistSchema,
   upsertPhaseSchema,
 } from './validation.js';
@@ -40,3 +41,11 @@ capstonePhasesRouter.patch(
   validate({ body: approvePhaseSchema }),
   controller.approvePhase,
 );
+// Phase submissions: student/team-lead can POST text note; GET lists all submissions for phase
+capstonePhasesRouter.post(
+  '/:phaseId/submissions',
+  validate({ body: phaseSubmissionSchema }),
+  controller.addSubmission,
+);
+capstonePhasesRouter.get('/:phaseId/submissions', controller.getSubmissions);
+

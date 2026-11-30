@@ -23,6 +23,8 @@ export const tasksRouter = Router();
 tasksRouter.use(authenticate);
 
 tasksRouter.get('/my', controller.myTasks);
+tasksRouter.get('/mentor-board', controller.mentorTasks);
+tasksRouter.get('/:taskId/mentor-comments', controller.mentorTaskComments);
 tasksRouter.get('/:taskId', controller.getById);
 tasksRouter.patch('/:taskId', validate({ body: updateTaskSchema }), controller.update);
 tasksRouter.delete('/:taskId', controller.remove);

@@ -10,7 +10,7 @@ import {
 } from '../../utils/errors.js';
 
 export async function createTeam(
-  leaderId: string,
+  creatorId: string,
   input: {
     name: string;
     description: string;
@@ -19,13 +19,68 @@ export async function createTeam(
     requiredRoles: string[];
     maxSize: number;
     visibility: 'public' | 'private';
+    designatedLeaderId?: string;
+    mentorEmail?: string;
   },
 ) {
-  return TeamModel.create({
-    ...input,
+  // If a mentor/admin designates a specific team leader, use them as leaderId
+  const leaderId = input.designatedLeaderId ?? creatorId;
+  const creatorMembers: Array<{ userId: string; role: string; joinedAt: Date }> = [];
+
+  // Always add creator as a member
+  creatorMembers.push({ userId: creatorId, role: input.designatedLeaderId ? 'Mentor' : 'Team Leader', joinedAt: new Date() });
+
+  // If a designated leader is different from creator, add them as Team Lead member
+  if (input.designatedLeaderId && input.designatedLeaderId !== creatorId) {
+    creatorMembers.push({ userId: input.designatedLeaderId, role: 'Team Leader', joinedAt: new Date() });
+  }
+
+  const team = await TeamModel.create({
+    name: input.name,
+    description: input.description,
+    projectInterests: input.projectInterests,
+    preferredTechStack: input.preferredTechStack,
+    requiredRoles: input.requiredRoles,
+    maxSize: input.maxSize,
+    visibility: input.visibility,
     leaderId,
-    members: [{ userId: leaderId, role: 'Team Leader', joinedAt: new Date() }],
+    members: creatorMembers,
   });
+
+  // If designated leader is set, notify them
+  if (input.designatedLeaderId && input.designatedLeaderId !== creatorId) {
+    await createNotification({
+      userId: input.designatedLeaderId,
+      type: 'team_invitation',
+      title: `Assigned as Team Lead: ${team.name}`,
+      message: `You have been assigned as Team Lead for "${team.name}" by a mentor.`,
+      link: `/teams`,
+    });
+  }
+
+  // If mentorEmail is provided (team lead creating group), find and invite mentor
+  if (input.mentorEmail) {
+    const mentor = await UserModel.findOne({ email: input.mentorEmail, role: 'mentor' });
+    if (mentor) {
+      // Send invitation to mentor
+      await TeamInvitationModel.create({
+        teamId: team._id,
+        inviterId: creatorId,
+        inviteeId: mentor._id,
+        role: 'Mentor',
+        message: `You are invited to mentor the team "${team.name}". Please accept or decline the invitation.`,
+      });
+      await createNotification({
+        userId: String(mentor._id),
+        type: 'team_invitation',
+        title: `Mentor Invitation: ${team.name}`,
+        message: `You were invited to mentor the team "${team.name}". Visit Teams to accept or decline.`,
+        link: `/teams`,
+      });
+    }
+  }
+
+  return team;
 }
 
 export async function listTeams(userId: string) {

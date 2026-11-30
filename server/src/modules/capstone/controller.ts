@@ -86,6 +86,36 @@ export async function approvePhase(
   }
 }
 
+export async function addSubmission(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const submission = await capstoneService.addPhaseSubmission(
+      String(req.params.phaseId),
+      req.user!.id,
+      req.body,
+    );
+    sendSuccess(res, submission, 'Submission added', 201);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getSubmissions(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  try {
+    const submissions = await capstoneService.getPhaseSubmissions(String(req.params.phaseId));
+    sendSuccess(res, submissions);
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function submissionReadiness(
   req: AuthenticatedRequest,
   res: Response,

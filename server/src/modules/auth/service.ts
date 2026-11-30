@@ -155,10 +155,8 @@ export async function loginUser(
     throw new UnauthorizedError('Invalid email or password');
   }
 
-  if (input.role && user.role !== input.role && user.role !== 'admin') {
-    throw new UnauthorizedError(
-      `This account is registered as "${user.role.replace('_', ' ')}", not "${input.role.replace('_', ' ')}".`,
-    );
+  if (input.role === 'admin' && user.role !== 'admin') {
+    throw new UnauthorizedError('Administrative privileges required for Admin login');
   }
 
   const tokens = await issueSessionTokens(user, meta);
